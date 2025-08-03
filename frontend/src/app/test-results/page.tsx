@@ -22,7 +22,7 @@ interface Result {
   }
 
 function TestResultsContent() {
-  const isAuthenticated = useAuth()
+  const { isAuthenticated } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
   const userIdParam = searchParams.get('userId')

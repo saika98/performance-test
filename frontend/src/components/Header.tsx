@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { currentUser, logout } = useAuth();
 
   return (
     <header className="bg-white shadow-md">
@@ -25,17 +27,40 @@ const Header = () => {
           </Link>
           
           {/* デスクトップメニュー */}
-          <div className="hidden md:flex space-x-8">
+          <div className="hidden md:flex items-center space-x-8">
             <Link href="/"        className="text-gray-600 hover:text-gray-900">Home</Link>
-            <Link href="/test-results" className="text-gray-600 hover:text-gray-900">Test Results</Link>
+            {currentUser && (
+              <Link href="/test-results" className="text-gray-600 hover:text-gray-900">Test Results</Link>
+            )}
             <Link href="/flexibility"  className="text-gray-600 hover:text-gray-900">Stretch</Link>
-            <Link href="/training-evaluation?userId=1" className="text-gray-600 hover:text-gray-900">Training Evaluation</Link>
+            {currentUser && (
+              <Link href="/training-evaluation?userId=1" className="text-gray-600 hover:text-gray-900">Training Evaluation</Link>
+            )}
             <Link href="/about" className="text-gray-600 hover:text-gray-900">
               About
             </Link>
             <Link href="/contact" className="text-gray-600 hover:text-gray-900">
               Contact
             </Link>
+            
+            {/* ユーザー情報とログアウトボタン */}
+            {currentUser ? (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-gray-600">
+                  ようこそ、{currentUser.name}さん
+                </span>
+                <button
+                  onClick={logout}
+                  className="text-sm text-red-600 hover:text-red-800"
+                >
+                  ログアウト
+                </button>
+              </div>
+            ) : (
+              <Link href="/login" className="text-gray-600 hover:text-gray-900">
+                ログイン
+              </Link>
+            )}
           </div>
 
           {/* モバイルメニューボタン */}
@@ -75,21 +100,46 @@ const Header = () => {
               <Link href="/" className="text-gray-600 hover:text-gray-900">
                 Home
               </Link>
-              <Link href="/test-results" className="text-gray-600 hover:text-gray-900">
-                Test Results
-              </Link>
+              {currentUser && (
+                <Link href="/test-results" className="text-gray-600 hover:text-gray-900">
+                  Test Results
+                </Link>
+              )}
               <Link href="/flexibility" className="text-gray-600 hover:text-gray-900">
                 Stretch
               </Link>
-              <Link href="/training-evaluation?userId=1" className="text-gray-600 hover:text-gray-900">
-                Training Evaluation
-              </Link>
+              {currentUser && (
+                <Link href="/training-evaluation?userId=1" className="text-gray-600 hover:text-gray-900">
+                  Training Evaluation
+                </Link>
+              )}
               <Link href="/about" className="text-gray-600 hover:text-gray-900">
                 About
               </Link>
               <Link href="/contact" className="text-gray-600 hover:text-gray-900">
                 Contact
               </Link>
+              
+              {/* モバイル用ユーザー情報 */}
+              {currentUser ? (
+                <>
+                  <div className="border-t pt-4">
+                    <div className="text-sm text-gray-600 mb-2">
+                      ようこそ、{currentUser.name}さん
+                    </div>
+                    <button
+                      onClick={logout}
+                      className="text-sm text-red-600 hover:text-red-800"
+                    >
+                      ログアウト
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <Link href="/login" className="text-gray-600 hover:text-gray-900">
+                  ログイン
+                </Link>
+              )}
             </div>
           </div>
         )}

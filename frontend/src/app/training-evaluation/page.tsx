@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Container from '@/components/Container';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 
 interface EvaluationItem {
   id: number;
@@ -26,9 +27,18 @@ interface UserEvaluation {
 export default function TrainingEvaluation() {
   const searchParams = useSearchParams();
   const userId = searchParams.get('userId');
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
   const [evaluation, setEvaluation] = useState<UserEvaluation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // 認証チェック
+  useEffect(() => {
+    if (isAuthenticated === false) {
+      router.push('/login');
+    }
+  }, [isAuthenticated, router]);
 
   useEffect(() => {
     const fetchEvaluation = async () => {

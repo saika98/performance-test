@@ -3,19 +3,26 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Container from '@/components/Container';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // ここで実際の認証APIを呼び出す
       // 仮の認証処理として、ユーザー名とパスワードが一致する場合に認証成功とする
       if (username === 'admin' && password === 'password') {
-        localStorage.setItem('authToken', 'dummy-token');
+        // ユーザー情報を設定（実際のAPIから取得する予定）
+        const user = {
+          id: 1,
+          name: '管理者',
+          grade: '管理者'
+        };
+        login(user);
         router.push('/test-results');
       } else {
         alert('ユーザー名またはパスワードが正しくありません');

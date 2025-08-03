@@ -38,14 +38,6 @@ export default function Home() {
       href: '/users',
       color: 'bg-purple-500 hover:bg-purple-600',
       bgColor: 'bg-purple-50'
-    },
-    {
-      title: '結果一覧',
-      description: '全ユーザーの結果を確認',
-      icon: FaClipboardList,
-      href: '/physical-test-results',
-      color: 'bg-orange-500 hover:bg-orange-600',
-      bgColor: 'bg-orange-50'
     }
   ];
 
