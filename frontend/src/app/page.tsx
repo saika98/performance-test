@@ -24,6 +24,14 @@ export default function Home() {
       bgColor: 'bg-green-50'
     },
     {
+      title: 'トレーニング評価',
+      description: 'ユーザーのトレーニング評価を確認',
+      icon: FaClipboardList,
+      href: '/training-evaluation?userId=1',
+      color: 'bg-red-500 hover:bg-red-600',
+      bgColor: 'bg-red-50'
+    },
+    {
       title: 'ユーザー管理',
       description: 'ユーザー情報の登録・編集',
       icon: FaUserFriends,

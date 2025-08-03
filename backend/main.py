@@ -91,6 +91,38 @@ class FlexibilityCheck(Base):
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
 
+# トレーニング評価用のモデル
+class TrainingEvaluation(Base):
+    __tablename__ = "training_evaluations"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    evaluation_date = Column(Date, nullable=False)
+    evaluator_name = Column(String, nullable=False)  # 評価者名
+    total_score = Column(Integer, nullable=False)
+    max_total_score = Column(Integer, nullable=False)
+    notes = Column(String)  # 備考
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+    user = relationship("User", back_populates="evaluations")
+
+
+class TrainingEvaluationItem(Base):
+    __tablename__ = "training_evaluation_items"
+    id = Column(Integer, primary_key=True, index=True)
+    evaluation_id = Column(Integer, ForeignKey("training_evaluations.id"), index=True, nullable=False)
+    item_name = Column(String, nullable=False)
+    description = Column(String, nullable=False)
+    score = Column(Integer, nullable=False)
+    max_score = Column(Integer, nullable=False)
+    category = Column(String, nullable=False)
+    evaluation = relationship("TrainingEvaluation", back_populates="items")
+
+
+# Userモデルにevaluationsリレーションを追加
+User.evaluations = relationship("TrainingEvaluation", back_populates="user")
+TrainingEvaluation.items = relationship("TrainingEvaluationItem", back_populates="evaluation")
+
+
 # Pydanticモデルの定義
 class UserCreate(BaseModel):
     name: str
@@ -226,6 +258,57 @@ class FlexibilityCheckCreate(FlexibilityCheckBase):
 
 class FlexibilityCheckRead(FlexibilityCheckBase):
     id: int
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+
+    class Config:
+        from_attributes = True
+
+
+# トレーニング評価用のPydanticモデル
+class TrainingEvaluationItemBase(BaseModel):
+    item_name: str
+    description: str
+    score: int
+    max_score: int
+    category: str
+
+
+class TrainingEvaluationItemCreate(TrainingEvaluationItemBase):
+    pass
+
+
+class TrainingEvaluationItemRead(TrainingEvaluationItemBase):
+    id: int
+    evaluation_id: int
+
+    class Config:
+        from_attributes = True
+
+
+class TrainingEvaluationBase(BaseModel):
+    user_id: int
+    evaluation_date: datetime.date
+    evaluator_name: str
+    total_score: int
+    max_total_score: int
+    notes: Optional[str] = None
+    items: List[TrainingEvaluationItemCreate]
+
+
+class TrainingEvaluationCreate(TrainingEvaluationBase):
+    pass
+
+
+class TrainingEvaluationRead(BaseModel):
+    id: int
+    user_id: int
+    evaluation_date: datetime.date
+    evaluator_name: str
+    total_score: int
+    max_total_score: int
+    notes: Optional[str] = None
+    items: List[TrainingEvaluationItemRead]
     created_at: datetime.datetime
     updated_at: datetime.datetime
 
@@ -411,5 +494,100 @@ def delete_flexibility_check(check_id: int, db: Session = Depends(get_db)):
     db.delete(db_check)
     db.commit()
     return {"message": "Flexibility check deleted successfully"}
+
+
+# トレーニング評価用のAPIエンドポイント
+@app.post("/training-evaluations/", response_model=TrainingEvaluationRead)
+async def create_training_evaluation(evaluation: TrainingEvaluationCreate, db: db_dependency):
+    # 評価データを作成
+    db_evaluation = TrainingEvaluation(
+        user_id=evaluation.user_id,
+        evaluation_date=evaluation.evaluation_date,
+        evaluator_name=evaluation.evaluator_name,
+        total_score=evaluation.total_score,
+        max_total_score=evaluation.max_total_score,
+        notes=evaluation.notes
+    )
+    db.add(db_evaluation)
+    db.commit()
+    db.refresh(db_evaluation)
+    
+    # 評価項目を作成
+    for item in evaluation.items:
+        db_item = TrainingEvaluationItem(
+            evaluation_id=db_evaluation.id,
+            item_name=item.item_name,
+            description=item.description,
+            score=item.score,
+            max_score=item.max_score,
+            category=item.category
+        )
+        db.add(db_item)
+    
+    db.commit()
+    db.refresh(db_evaluation)
+    return db_evaluation
+
+
+@app.get("/training-evaluations/user/{user_id}", response_model=List[TrainingEvaluationRead])
+async def read_user_training_evaluations(user_id: int, db: db_dependency):
+    evaluations = db.query(TrainingEvaluation).filter(TrainingEvaluation.user_id == user_id).all()
+    return evaluations
+
+
+@app.get("/training-evaluations/{evaluation_id}", response_model=TrainingEvaluationRead)
+async def read_training_evaluation(evaluation_id: int, db: db_dependency):
+    evaluation = db.query(TrainingEvaluation).filter(TrainingEvaluation.id == evaluation_id).first()
+    if evaluation is None:
+        raise HTTPException(status_code=404, detail="Training evaluation not found")
+    return evaluation
+
+
+@app.put("/training-evaluations/{evaluation_id}", response_model=TrainingEvaluationRead)
+async def update_training_evaluation(evaluation_id: int, evaluation: TrainingEvaluationCreate, db: db_dependency):
+    db_evaluation = db.query(TrainingEvaluation).filter(TrainingEvaluation.id == evaluation_id).first()
+    if db_evaluation is None:
+        raise HTTPException(status_code=404, detail="Training evaluation not found")
+    
+    # 評価データを更新
+    db_evaluation.user_id = evaluation.user_id
+    db_evaluation.evaluation_date = evaluation.evaluation_date
+    db_evaluation.evaluator_name = evaluation.evaluator_name
+    db_evaluation.total_score = evaluation.total_score
+    db_evaluation.max_total_score = evaluation.max_total_score
+    db_evaluation.notes = evaluation.notes
+    db_evaluation.updated_at = datetime.datetime.utcnow()
+    
+    # 既存の評価項目を削除
+    db.query(TrainingEvaluationItem).filter(TrainingEvaluationItem.evaluation_id == evaluation_id).delete()
+    
+    # 新しい評価項目を作成
+    for item in evaluation.items:
+        db_item = TrainingEvaluationItem(
+            evaluation_id=evaluation_id,
+            item_name=item.item_name,
+            description=item.description,
+            score=item.score,
+            max_score=item.max_score,
+            category=item.category
+        )
+        db.add(db_item)
+    
+    db.commit()
+    db.refresh(db_evaluation)
+    return db_evaluation
+
+
+@app.delete("/training-evaluations/{evaluation_id}")
+async def delete_training_evaluation(evaluation_id: int, db: db_dependency):
+    evaluation = db.query(TrainingEvaluation).filter(TrainingEvaluation.id == evaluation_id).first()
+    if evaluation is None:
+        raise HTTPException(status_code=404, detail="Training evaluation not found")
+    
+    # 関連する評価項目も削除
+    db.query(TrainingEvaluationItem).filter(TrainingEvaluationItem.evaluation_id == evaluation_id).delete()
+    db.delete(evaluation)
+    db.commit()
+    return {"message": "Training evaluation deleted successfully"}
 
 app.include_router(router)
