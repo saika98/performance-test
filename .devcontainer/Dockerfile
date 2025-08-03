@@ -1,8 +1,16 @@
-FROM python:3.9-slim-buster
+FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
-# Node.jsとnpmをインストール
-RUN apt-get update && apt-get install -y curl gnupg
-RUN curl -fsSL https://deb.nodesource.com/setup_16.x | bash -
-RUN apt-get install -y nodejs
+# Python 3.11とNode.js 20をインストール
+RUN apt-get update && apt-get install -y \
+    python3.11 \
+    python3.11-pip \
+    python3.11-venv \
+    curl \
+    gnupg \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# 必要に応じて他のツールやライブラリをインストール
+# 作業ディレクトリを設定
+WORKDIR /workspaces/Perf_test

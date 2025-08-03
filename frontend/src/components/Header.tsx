@@ -20,7 +20,7 @@ const Header = () => {
               className="object-contain"
             />
             <span className="ml-2 text-2xl font-bold text-gray-800">
-            [と]レーニング
+            アズトレ
             </span>
           </Link>
           

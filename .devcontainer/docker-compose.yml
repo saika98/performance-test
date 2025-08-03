@@ -3,17 +3,17 @@ version: "3.9"
 services:
   frontend:
     build:
-      context: ./frontend2
+      context: .
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend2:/app
-      # - /app/node_modules
+      - .:/workspaces/Perf_test:cached
     environment:
       - NODE_ENV=development
     depends_on:
       - backend
+    command: sleep infinity
 
   backend:
     build:
@@ -25,3 +25,4 @@ services:
       - ./backend:/app
     environment:
       - DATABASE_URL=sqlite:///./test.db
+    command: sleep infinity

@@ -1,21 +1,25 @@
 {
-    "name": "My Dev Container",
-    "build": {
-      "dockerfile": "Dockerfile"
-    },
+    "name": "Perf Test Dev Container",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "frontend",
+    "workspaceFolder": "/workspaces/Perf_test",
     "features": {
       "ghcr.io/devcontainers/features/python:1": {
         "version": "3.11"
       },
       "ghcr.io/devcontainers/features/node:1": {
-        "version": "18"
+        "version": "20"
       }
     },
-    "postCreateCommand": "pip install -r ./backend/requirements.txt && cd ./frontend2 && npm install && cd ..",
+    "postCreateCommand": "pip install -r ./backend/requirements.txt && cd ./frontend && npm install && cd ..",
     "portsAttributes": {
       "3000": {
-        "label": "Application",
+        "label": "Frontend",
         "onAutoForward": "openBrowser"
+      },
+      "8000": {
+        "label": "Backend"
       }
-    }
+    },
+    "forwardPorts": [3000, 8000]
   }
