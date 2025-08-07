@@ -11,17 +11,17 @@ const Header = () => {
 
   return (
     <header className="bg-white shadow-md">
-      <nav className="container mx-auto px-4 py-4">
+      <nav className="container mx-auto px-4 py-2">
         <div className="flex justify-between items-center">
           <Link href="/" className="flex items-center">
             <Image
               src="/images/logo/logo.png"
               alt="サイトロゴ"
-              width={120}
-              height={40}
+              width={100}
+              height={35}
               className="object-contain"
             />
-            <span className="ml-2 text-2xl font-bold text-gray-800">
+            <span className="ml-2 text-xl font-bold text-gray-800">
             アズトレ
             </span>
           </Link>
