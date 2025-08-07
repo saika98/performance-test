@@ -32,7 +32,7 @@ function TestResultsContent() {
 
   useEffect(() => {
     if (isAuthenticated === false) {
-      router.push('/login')
+      router.push('/login?redirect=true')
     }
   }, [isAuthenticated, router])
 

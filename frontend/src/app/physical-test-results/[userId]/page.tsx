@@ -14,7 +14,7 @@ export default function PhysicalTestResultsPage() {
     // 認証チェック
     useEffect(() => {
         if (isAuthenticated === false) {
-            router.push('/login');
+            router.push('/login?redirect=true');
         }
     }, [isAuthenticated, router]);
 
